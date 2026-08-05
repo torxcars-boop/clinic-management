@@ -1,0 +1,60 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "client"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("DOCTOR") // SUPER_ADMIN, ADMIN, DOCTOR
+  isActive  Boolean  @default(true)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  doctor    Doctor?
+}
+
+model Patient {
+  id             String        @id @default(uuid())
+  name           String
+  phone          String
+  medicalHistory String?
+  createdAt      DateTime      @default(now())
+  appointments   Appointment[]
+  invoices       Invoice[]
+}
+
+model Doctor {
+  id           String        @id @default(uuid())
+  userId       String        @unique
+  user         User          @create @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty    String
+  phone        String
+  appointments Appointment[]
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  date      DateTime
+  status    String   @default("BOOKED")
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id        String   @id @default(uuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  amount    Float
+  status    String   @default("UNPAID")
+  createdAt DateTime @default(now())
+}
