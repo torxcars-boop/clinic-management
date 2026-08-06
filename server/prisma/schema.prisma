@@ -1,10 +1,11 @@
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
-  provider = "client"
+  provider = "prisma-client-js"
 }
 
 model User {
@@ -32,7 +33,7 @@ model Patient {
 model Doctor {
   id           String        @id @default(uuid())
   userId       String        @unique
-  user         User          @create @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   specialty    String
   phone        String
   appointments Appointment[]
